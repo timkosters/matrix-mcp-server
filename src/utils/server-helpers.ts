@@ -7,6 +7,10 @@ export const ENABLE_TOKEN_EXCHANGE = process.env.ENABLE_TOKEN_EXCHANGE === "true
 export const defaultHomeserverUrl =
   process.env.MATRIX_HOMESERVER_URL || "https://localhost:8008/";
 
+// Default credentials from environment (for single-user / dev mode)
+export const defaultMatrixUserId = process.env.MATRIX_USER_ID || "";
+export const defaultMatrixAccessToken = process.env.MATRIX_ACCESS_TOKEN || "";
+
 // OAuth/Token exchange configuration
 export const tokenExchangeConfig: TokenExchangeConfig = {
   idpUrl: process.env.IDP_ISSUER_URL || "",
@@ -47,7 +51,8 @@ export function getAccessToken(
     return oauthToken;
   }
 
-  return "";
+  // Fall back to env var
+  return defaultMatrixAccessToken;
 }
 
 /**
@@ -59,7 +64,7 @@ export function getMatrixContext(
   const matrixUserId =
     (Array.isArray(headers?.["matrix_user_id"])
       ? headers?.["matrix_user_id"][0]
-      : headers?.["matrix_user_id"]) || "";
+      : headers?.["matrix_user_id"]) || defaultMatrixUserId;
   const homeserverUrl =
     (Array.isArray(headers?.["matrix_homeserver_url"])
       ? headers?.["matrix_homeserver_url"][0]
