@@ -6,10 +6,11 @@ import fetch from "node-fetch";
 
 const idpUrl = process.env.IDP_ISSUER_URL || "";
 const userInfoUrl = `${idpUrl}/protocol/openid-connect/userinfo`;
+const allowSelfSigned = process.env.ALLOW_SELF_SIGNED_CERTS === "true";
 const client = jwksClient({
   jwksUri: `${idpUrl}/protocol/openid-connect/certs`,
   requestHeaders: {},
-  requestAgent: new https.Agent({ rejectUnauthorized: false }),
+  requestAgent: new https.Agent({ rejectUnauthorized: !allowSelfSigned }),
 });
 
 function getKey(
@@ -42,7 +43,7 @@ export async function verifyAccessToken(token: string): Promise<AuthInfo> {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-          agent: new https.Agent({ rejectUnauthorized: false }),
+          agent: new https.Agent({ rejectUnauthorized: !allowSelfSigned }),
         });
         if (resp.ok) {
           userInfo = (await resp.json()) as Record<string, unknown>;

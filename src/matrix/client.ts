@@ -66,11 +66,12 @@ export async function createMatrixClient(
     matrixAccessToken = accessToken;
   }
 
+  const allowSelfSigned = process.env.ALLOW_SELF_SIGNED_CERTS === "true";
   const client = sdk.createClient({
     baseUrl: homeserverUrl,
     userId,
     fetchFn: async (input: any, init?: any) => {
-      const agent = new https.Agent({ rejectUnauthorized: false });
+      const agent = new https.Agent({ rejectUnauthorized: !allowSelfSigned });
       return fetch(input, { ...(init || {}), agent }) as any;
     },
   });

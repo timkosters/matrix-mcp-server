@@ -57,7 +57,9 @@ export async function exchangeToken(
         ).toString("base64")}`,
       },
       body: params,
-      agent: new https.Agent({ rejectUnauthorized: false }), // For local development with self-signed certs
+      agent: new https.Agent({
+        rejectUnauthorized: process.env.ALLOW_SELF_SIGNED_CERTS !== "true",
+      }),
     });
 
     if (!resp.ok) {
